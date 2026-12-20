@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@saas/shared': path.resolve(__dirname, '../shared/index.ts'),
+      '@saas/shared': path.resolve(import.meta.dirname, '../shared/index.ts'),
     },
   },
   server: {
