@@ -4,6 +4,7 @@ import { Routes, Route } from "react-router";
 import Home from "./pages/Home.tsx";
 import Login from "./pages/Login.tsx";
 
+
 export default function App() {
   return (
     <div>
@@ -14,6 +15,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
       </Routes>
+      
     </div>
   )
 }

@@ -1,0 +1,53 @@
+/* styles/themes/tokens.css */
+:root {
+  /* --- Existing Button & Input Tokens Above --- */
+
+  /* 3D Card Default (Crisp White) */
+  --card-white-bg: #ffffff;
+  --card-white-header: #f8fafc;
+  --card-white-border: #cbd5e1;
+  --card-white-ledge: #94a3b8;
+  --card-white-text: #0f172a;
+
+  /* 3D Card Primary (Indigo/Blue Tint) */
+  --card-primary-bg: #eff6ff;
+  --card-primary-header: #dbeafe;
+  --card-primary-border: #93c5fd;
+  --card-primary-ledge: #2563eb;
+  --card-primary-text: #1e3a8a;
+
+  /* 3D Card Blue (Sky Tint) */
+  --card-blue-bg: #f0f9ff;
+  --card-blue-header: #e0f2fe;
+  --card-blue-border: #7dd3fc;
+  --card-blue-ledge: #0284c7;
+  --card-blue-text: #0c4a6e;
+
+  /* 3D Card Green (Emerald Tint) */
+  --card-green-bg: #f0fdf4;
+  --card-green-header: #dcfce7;
+  --card-green-border: #86efac;
+  --card-green-ledge: #16a34a;
+  --card-green-text: #14532d;
+
+  /* 3D Card Red (Rose Tint) */
+  --card-red-bg: #fef2f2;
+  --card-red-header: #fee2e2;
+  --card-red-border: #fca5a5;
+  --card-red-ledge: #dc2626;
+  --card-red-text: #7f1d1d;
+
+  /* 3D Card Yellow (Amber Tint) */
+  --card-yellow-bg: #fefce8;
+  --card-yellow-header: #fef08a;
+  --card-yellow-border: #fde047;
+  --card-yellow-ledge: #ca8a04;
+  --card-yellow-text: #713f12;
+
+  /* 3D Card Dark (Slate) */
+  --card-dark-bg: #1e293b;
+  --card-dark-header: #0f172a;
+  --card-dark-border: #334155;
+  --card-dark-ledge: #020617;
+  --card-dark-text: #f8fafc;
+}

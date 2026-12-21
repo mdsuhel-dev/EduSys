@@ -1,0 +1,143 @@
+/* styles/components/Input.css */
+.input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  font-family: inherit;
+}
+
+.input-wrapper--full {
+  width: 100%;
+}
+
+.input-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--input-label);
+}
+
+.input-required {
+  color: var(--input-red-border);
+  margin-left: 2px;
+}
+
+/* Input Box Container */
+.input-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.input-container:hover:not(.input-container--disabled) {
+  border-color: var(--input-border-hover);
+}
+
+/* Focus State */
+.input-container:focus-within:not(.input-container--disabled) {
+  border-color: var(--input-focus-border);
+  box-shadow: 0 0 0 3px var(--input-focus-ring);
+}
+
+/* Disabled State */
+.input-container--disabled {
+  background-color: var(--input-bg-disabled);
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Native HTML Input Reset */
+.input-field {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--input-text);
+}
+
+.input-field::placeholder {
+  color: var(--input-placeholder);
+}
+
+.input-field:disabled {
+  cursor: not-allowed;
+}
+
+/* --- Sizes (Matches Button Heights) --- */
+.input-container--sm {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 0.8125rem;
+}
+.input-container--md {
+  height: 40px;
+  padding: 0 12px;
+  font-size: 0.9375rem;
+}
+.input-container--lg {
+  height: 48px;
+  padding: 0 16px;
+  font-size: 1.0625rem;
+}
+
+/* --- Shapes --- */
+.input-container--rounded { border-radius: 6px; }
+.input-container--pill { border-radius: 9999px; }
+.input-container--square { border-radius: 0; }
+
+/* --- Status Variants --- */
+.input-container--green { border-color: var(--input-green-border); }
+.input-container--green:focus-within {
+  border-color: var(--input-green-border);
+  box-shadow: 0 0 0 3px var(--input-green-ring);
+}
+
+.input-container--red { border-color: var(--input-red-border); }
+.input-container--red:focus-within {
+  border-color: var(--input-red-border);
+  box-shadow: 0 0 0 3px var(--input-red-ring);
+}
+
+.input-container--yellow { border-color: var(--input-yellow-border); }
+.input-container--yellow:focus-within {
+  border-color: var(--input-yellow-border);
+  box-shadow: 0 0 0 3px var(--input-yellow-ring);
+}
+
+/* --- Icons & Password Toggle --- */
+.input-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--input-placeholder);
+  flex-shrink: 0;
+}
+
+.input-toggle-btn {
+  background: none;
+  border: none;
+  padding: 0 4px;
+  cursor: pointer;
+  color: var(--input-helper);
+  font-size: 0.75rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.input-toggle-btn:hover {
+  color: var(--input-text);
+}
+
+/* --- Helper & Error Messages --- */
+.input-message {
+  font-size: 0.8125rem;
+  color: var(--input-helper);
+}
+.input-message--green { color: var(--input-green-text); }
+.input-message--red { color: var(--input-red-text); }
+.input-message--yellow { color: var(--input-yellow-text); }

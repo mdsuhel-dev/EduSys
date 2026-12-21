@@ -1,0 +1,31 @@
+/* styles/themes/tokens.css */
+:root {
+  /* --- Existing Button Tokens Above --- */
+
+  /* Input Base Colors */
+  --input-bg: #ffffff;
+  --input-bg-disabled: #f1f5f9;
+  --input-text: #0f172a;
+  --input-placeholder: #94a3b8;
+  --input-label: #1e293b;
+  --input-helper: #64748b;
+
+  /* Input Borders & Focus Rings */
+  --input-border: #cbd5e1;
+  --input-border-hover: #94a3b8;
+  --input-focus-border: #2563eb;
+  --input-focus-ring: rgba(37, 99, 235, 0.25);
+
+  /* Input Status Colors */
+  --input-green-border: #16a34a;
+  --input-green-ring: rgba(22, 163, 74, 0.25);
+  --input-green-text: #15803d;
+
+  --input-red-border: #dc2626;
+  --input-red-ring: rgba(220, 38, 38, 0.25);
+  --input-red-text: #b91c1c;
+
+  --input-yellow-border: #eab308;
+  --input-yellow-ring: rgba(234, 179, 8, 0.3);
+  --input-yellow-text: #a16207;
+}

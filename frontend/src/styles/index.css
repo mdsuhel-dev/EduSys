@@ -1,2 +1,11 @@
+/* themes tokens */
 @import "./themes/theme.btn.css";
+@import "./themes//theme.input.css";
+@import "./themes//theme.card.css";
+
+
+
+/* css styles */
+@import "./components/input.css";
 @import "./components/button.css";
+@import "./components/card.css";
