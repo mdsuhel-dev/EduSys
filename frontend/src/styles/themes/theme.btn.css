@@ -1,0 +1,43 @@
+/* styles/themes/tokens.css */
+:root {
+  /* Primary (Brand Indigo/Blue) */
+  --btn-primary-bg: #2563eb;
+  --btn-primary-hover: #1d4ed8;
+  --btn-primary-text: #ffffff;
+  --btn-primary-ring: rgba(37, 99, 235, 0.35);
+
+  /* Secondary (Slate Gray) */
+  --btn-secondary-bg: #f1f5f9;
+  --btn-secondary-hover: #e2e8f0;
+  --btn-secondary-text: #0f172a;
+  --btn-secondary-border: #cbd5e1;
+  --btn-secondary-ring: rgba(100, 116, 139, 0.35);
+
+  /* Blue (Info / Action) */
+  --btn-blue-bg: #0284c7;
+  --btn-blue-hover: #0369a1;
+  --btn-blue-text: #ffffff;
+  --btn-blue-ring: rgba(2, 132, 199, 0.35);
+
+  /* Green (Success / Confirm) */
+  --btn-green-bg: #16a34a;
+  --btn-green-hover: #15803d;
+  --btn-green-text: #ffffff;
+  --btn-green-ring: rgba(22, 163, 74, 0.35);
+
+  /* Red (Danger / Delete) */
+  --btn-red-bg: #dc2626;
+  --btn-red-hover: #b91c1c;
+  --btn-red-text: #ffffff;
+  --btn-red-ring: rgba(220, 38, 38, 0.35);
+
+  /* Yellow (Warning / Highlight - dark text for high contrast) */
+  --btn-yellow-bg: #eab308;
+  --btn-yellow-hover: #ca8a04;
+  --btn-yellow-text: #0f172a;
+  --btn-yellow-ring: rgba(234, 179, 8, 0.4);
+
+  /* Outline & Ghost */
+  --btn-ghost-hover: rgba(15, 23, 42, 0.06);
+  --btn-ghost-text: #334155;
+}
