@@ -1,10 +1,11 @@
 import { useState, useEffect, useActionState } from "react";
+import { toast } from "sonner";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Input } from "../components/Input";
 import { Mail, Lock } from "lucide-react";
 import { authSchema, signupSchema, type loginDTO } from "@saas/shared";
-import { Link } from "react-router";
+import { authApi } from "../api/auth.api";
 
 type FieldName = "email" | "password" | "confirmPassword";
 type FieldErrors = Partial<Record<FieldName, string>>;
@@ -18,11 +19,7 @@ const Signup = () => {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
 
-  // Helper to validate a single field (including cross-field password match)
-  const validateField = (
-    field: FieldName,
-    currentValues: typeof values
-  ) => {
+  const validateField = (field: FieldName, currentValues: typeof values) => {
     if (field === "confirmPassword") {
       if (!currentValues.confirmPassword) {
         setErrors((prev) => ({
@@ -40,14 +37,12 @@ const Signup = () => {
       return;
     }
 
-    // Validate email or password against authSchema
     const fieldSchema = authSchema.shape[field];
     const result = fieldSchema.safeParse(currentValues[field]);
 
     setErrors((prev) => ({
       ...prev,
       [field]: result.success ? undefined : result.error.issues[0]?.message,
-      // Re-check confirmPassword if password changes while confirmPassword is already touched
       ...(field === "password" && touched.confirmPassword
         ? {
             confirmPassword:
@@ -59,7 +54,6 @@ const Signup = () => {
     }));
   };
 
-  // 1. Debounced validation: runs 1 second after the user stops typing
   useEffect(() => {
     const timer = setTimeout(() => {
       if (touched.email) validateField("email", values);
@@ -70,7 +64,6 @@ const Signup = () => {
     return () => clearTimeout(timer);
   }, [values, touched]);
 
-  // 2. Immediate validation when switching to another input field
   const handleBlur = (field: FieldName) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
     validateField(field, values);
@@ -81,7 +74,6 @@ const Signup = () => {
     setTouched((prev) => ({ ...prev, [field]: true }));
   };
 
-  // 3. Full form validation on submit
   const signupAction = async (_prevState: unknown, _formData: FormData) => {
     setTouched({ email: true, password: true, confirmPassword: true });
 
@@ -98,10 +90,20 @@ const Signup = () => {
     }
 
     // Strip confirmPassword so payload matches loginDTO { email, password }
-    const { confirmPassword: _ignored, ...payload }: { confirmPassword: string } & loginDTO = result.data;
-    console.log("Valid signup payload:", payload);
+    const {
+      confirmPassword: _ignored,
+      ...payload
+    }: { confirmPassword: string } & loginDTO = result.data;
 
-    // TODO: Add backend API call here using `payload`
+    // Centralized axios automatically shows toast.error if this fails
+    const response = await authApi.signup(payload);
+
+    if (response.success) {
+      toast.success(response.message || "Account created successfully!");
+      console.log("Created user:", response.data);
+      // TODO: Navigate to dashboard or login
+    }
+
     return null;
   };
 
@@ -114,10 +116,10 @@ const Signup = () => {
           color="white"
           padding="lg"
           fullWidth
-          header={<span>Register on EduSys </span>}
+          header={<span>Create an EduSys Account</span>}
           footer={
             <span style={{ fontSize: "0.85rem" }}>
-              Already have an account? <Link to="/login">Log In</Link>
+              Already have an account? Sign in
             </span>
           }
         >
@@ -131,7 +133,7 @@ const Signup = () => {
             onChange={(e) => handleChange("email", e.target.value)}
             onBlur={() => handleBlur("email")}
             errorMessage={errors.email}
-            
+            required
             fullWidth
             maxLength={254}
           />
@@ -146,7 +148,7 @@ const Signup = () => {
             onChange={(e) => handleChange("password", e.target.value)}
             onBlur={() => handleBlur("password")}
             errorMessage={errors.password}
-            
+            required
             fullWidth
             minLength={8}
             maxLength={16}
@@ -162,7 +164,7 @@ const Signup = () => {
             onChange={(e) => handleChange("confirmPassword", e.target.value)}
             onBlur={() => handleBlur("confirmPassword")}
             errorMessage={errors.confirmPassword}
-            
+            required
             fullWidth
             minLength={8}
             maxLength={16}
@@ -178,3 +180,4 @@ const Signup = () => {
 };
 
 export default Signup;
+

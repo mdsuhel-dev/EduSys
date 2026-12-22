@@ -1,10 +1,11 @@
 import { useState, useEffect, useActionState } from "react";
+import { toast } from "sonner";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Input } from "../components/Input";
 import { Mail, Lock } from "lucide-react";
-import {Link} from "react-router"
 import { authSchema, type loginDTO } from "@saas/shared";
+import { authApi } from "../api/auth.api";
 
 type FieldName = "email" | "password";
 type FieldErrors = Partial<Record<FieldName, string>>;
@@ -12,10 +13,8 @@ type FieldErrors = Partial<Record<FieldName, string>>;
 const Login = () => {
   const [values, setValues] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<FieldErrors>({});
-  // Track which fields the user has interacted with so untouched fields don't show errors early
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
 
-  // Helper to validate a single field using your shared Zod schema
   const validateField = (field: FieldName, value: string) => {
     const fieldSchema = authSchema.shape[field];
     const result = fieldSchema.safeParse(value);
@@ -26,17 +25,15 @@ const Login = () => {
     }));
   };
 
-  // 1. Debounced validation: runs 1 second after the user stops typing
   useEffect(() => {
     const timer = setTimeout(() => {
       if (touched.email) validateField("email", values.email);
       if (touched.password) validateField("password", values.password);
     }, 1000);
 
-    return () => clearTimeout(timer); // Reset timer on every keystroke
+    return () => clearTimeout(timer);
   }, [values, touched]);
 
-  // 2. Immediate validation when switching to another input field
   const handleBlur = (field: FieldName) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
     validateField(field, values[field]);
@@ -47,7 +44,6 @@ const Login = () => {
     setTouched((prev) => ({ ...prev, [field]: true }));
   };
 
-  // 3. Full form validation on submit
   const loginAction = async (_prevState: unknown, _formData: FormData) => {
     setTouched({ email: true, password: true });
 
@@ -63,9 +59,15 @@ const Login = () => {
     }
 
     const payload: loginDTO = result.data;
-    console.log("Valid payload:", payload);
+    // Centralized axios automatically shows toast.error if this fails
+    const response = await authApi.login(payload);
 
-    // TODO: Add backend API call here using `payload`
+    if (response.success) {
+      toast.success(response.message || "Signed in successfully!");
+      console.log("Logged in user:", response.data);
+      // TODO: Navigate to dashboard
+    }
+
     return null;
   };
 
@@ -78,10 +80,10 @@ const Login = () => {
           color="white"
           padding="lg"
           fullWidth
-          header={<span>Login to EduSys</span>}
+          header={<span>Sign In to EduSys</span>}
           footer={
             <span style={{ fontSize: "0.85rem" }}>
-              New here? <Link to="/signup">Create an account</Link>
+              New here? Create an account
             </span>
           }
         >
@@ -95,7 +97,7 @@ const Login = () => {
             onChange={(e) => handleChange("email", e.target.value)}
             onBlur={() => handleBlur("email")}
             errorMessage={errors.email}
-            
+            required
             fullWidth
             maxLength={254}
           />
@@ -110,7 +112,7 @@ const Login = () => {
             onChange={(e) => handleChange("password", e.target.value)}
             onBlur={() => handleBlur("password")}
             errorMessage={errors.password}
-            
+            required
             fullWidth
             minLength={8}
             maxLength={16}
@@ -126,3 +128,4 @@ const Login = () => {
 };
 
 export default Login;
+
