@@ -6,10 +6,15 @@ export interface ApiResponse<T = null> {
   errors?: Record<string, string[]>;
 }
 
+export type UserRole = 'user' | 'superadmin';
+export type UserStatus = 'active' | 'suspended' | 'pending_verification' | 'deleted';
+
 // Auth response payload
 export interface AuthUserResponse {
-  id: string;
+  Id: string;
   email: string;
+  role: UserRole;
+  status:UserStatus;
 }
 
 /* ============================================================================
