@@ -1,19 +1,28 @@
-import { useState, useEffect, useActionState } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Input } from "../components/Input";
 import { Mail, Lock } from "lucide-react";
+import { Link, useNavigate, useLocation } from "react-router";
 import { authSchema, type loginDTO } from "@saas/shared";
 import { authApi } from "../api/auth.api";
+import { useAuth } from "../context/AuthContext";
 
 type FieldName = "email" | "password";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 const Login = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { setUser } = useAuth();
+
   const [values, setValues] = useState({ email: "", password: "" });
+  const [isPending, setIsPending] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
+
+  const from = (location.state as { from?: { pathname: string } })?.from?.pathname || "/dashboard";
 
   const validateField = (field: FieldName, value: string) => {
     const fieldSchema = authSchema.shape[field];
@@ -44,7 +53,8 @@ const Login = () => {
     setTouched((prev) => ({ ...prev, [field]: true }));
   };
 
-  const loginAction = async (_prevState: unknown, _formData: FormData) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setTouched({ email: true, password: true });
 
     const result = authSchema.safeParse(values);
@@ -55,27 +65,27 @@ const Login = () => {
         email: fieldErrors.email?.[0],
         password: fieldErrors.password?.[0],
       });
-      return null;
+      return;
     }
 
     const payload: loginDTO = result.data;
-    // Centralized axios automatically shows toast.error if this fails
-    const response = await authApi.login(payload);
+    setIsPending(true);
+    try {
+      const response = await authApi.login(payload);
 
-    if (response.success) {
-      toast.success(response.message || "Signed in successfully!");
-      console.log("Logged in user:", response.data);
-      // TODO: Navigate to dashboard
+      if (response.success && response.data) {
+        setUser(response.data);
+        toast.success(response.message || "Signed in successfully!");
+        navigate(from, { replace: true });
+      }
+    } finally {
+      setIsPending(false);
     }
-
-    return null;
   };
-
-  const [, formAction, isPending] = useActionState(loginAction, null);
 
   return (
     <div style={{ width: "100%", maxWidth: "400px", margin: "0 auto" }}>
-      <form action={formAction}>
+      <form onSubmit={handleSubmit}>
         <Card
           color="white"
           padding="lg"
@@ -83,7 +93,7 @@ const Login = () => {
           header={<span>Sign In to EduSys</span>}
           footer={
             <span style={{ fontSize: "0.85rem" }}>
-              New here? Create an account
+              New here? <Link to="/signup">Create an account</Link>
             </span>
           }
         >
@@ -128,4 +138,3 @@ const Login = () => {
 };
 
 export default Login;
-

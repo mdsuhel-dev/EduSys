@@ -56,12 +56,13 @@ authApiRouter.post(
 // GET /auth/me
 authApiRouter.get(
   API_ROUTES.AUTH.ME,
-  defineEndpoint<AuthUserResponse>(async ({ cookies }) => {
+  defineEndpoint<AuthUserResponse>(async ({ cookies, setCookie }) => {
     if (!cookies.token) {
       throw new ApiError(401, 'Not authenticated');
     }
 
-    const user = await authController.getMe(cookies.token);
+    const { user, token } = await authController.getMe(cookies.token);
+    setCookie('token', token);
 
     return {
       success: true,

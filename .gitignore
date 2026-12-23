@@ -35,6 +35,5 @@ pnpm-debug.log*
 # OS generated files
 .DS_Store
 Thumbs.db
-backend/src/config/email.ts
 .gitignore
 backend/src/config/tempData.ts

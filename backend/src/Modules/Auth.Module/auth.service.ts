@@ -1,77 +1,130 @@
 import { verifyPassword, hashPassword } from "../../utility/PassHass.js";
 import { signToken, verifyToken } from "../../utility/jwt.js";
 import { userRepository } from "../../database/repositories/user.repository.js";
+import { ApiError } from "../../api/handler.js";
 import type { loginDTO, AuthUserResponse } from "@saas/shared";
+import { otpStore } from "../Email.Module/otpCache.js";
+
+// Helper to keep payload construction DRY
+const buildAuthResponse = (
+  user: any,
+): { tokenPayload: AuthUserResponse; jwtToken: string } => {
+  const tokenPayload: AuthUserResponse = {
+    Id: user.id,
+    email: user.email,
+    role: user.role,
+    status: user.status,
+  };
+  const jwtToken = signToken(tokenPayload);
+  return { tokenPayload, jwtToken };
+};
 
 export const authServices = {
   async login(
     payload: loginDTO,
   ): Promise<{ tokenPayload: AuthUserResponse; jwtToken: string }> {
-    const data = await userRepository.findByEmailForAuth(payload.email);
-    if (!data) {
-      throw new Error("invalid credential");
+    const user = await userRepository.findByEmailForAuth(payload.email);
+    if (!user) {
+      throw new ApiError(401, "Invalid credentials");
     }
 
     const isCorrect = await verifyPassword(
       payload.password,
-      data.password_hash as string,
+      user.password_hash as string,
     );
     if (!isCorrect) {
-      throw new Error("invalid credential");
+      throw new ApiError(401, "Invalid credentials");
     }
 
-    const tokenPayload = {
-      Id: data.id,
-      email: data.email,
-      role: data.role,
-      status: data.status,
-    };
-
-    const jwtToken = signToken(tokenPayload);
-
-    return { tokenPayload, jwtToken };
+    return buildAuthResponse(user);
   },
 
-  async signup(payload: loginDTO) {
-    const hasspass = await hashPassword(payload.password);
-    if (!hasspass) {
-      throw new Error("internal server error");
+  async signup(
+    payload: loginDTO,
+  ): Promise<{ tokenPayload: AuthUserResponse; jwtToken: string }> {
+    const existingUser = await userRepository.findByEmailForAuth(payload.email);
+    if (existingUser) {
+      throw new ApiError(409, "Email already registered");
     }
-    const data = await userRepository.create(payload);
-    if (!data) {
-      throw new Error("internal server error");
+
+    const passwordHash = await hashPassword(payload.password);
+    if (!passwordHash) {
+      throw new ApiError(500, "Failed to process password");
     }
-    const tokenPayload = {
-      Id: data.id,
-      email: data.email,
-      role: data.role,
-      status: data.status,
-    };
 
-    const jwtToken = signToken(tokenPayload);
+    // Pass password_hash instead of plain-text password
+    const newUser = await userRepository.create({
+      email: payload.email,
+      password_hash: passwordHash,
+    });
 
-    return { tokenPayload, jwtToken };
+    if (!newUser) {
+      throw new ApiError(500, "Failed to create user");
+    }
+
+    return buildAuthResponse(newUser);
   },
 
-  async getMe(token:string){
-    const isVerified  =  verifyToken(token)
-    if (!isVerified) {
-        throw new Error("invalid Token")
+  async getMe(
+    token: string,
+  ): Promise<{ tokenPayload: AuthUserResponse; jwtToken: string }> {
+    let decoded: AuthUserResponse;
+    try {
+      decoded = verifyToken(token);
+    } catch {
+      throw new ApiError(401, "Invalid or expired token");
     }
-    const data = await userRepository.findById(isVerified.Id)
-    if(!data){
-        throw new Error("internal Server error")
+
+    const user = await userRepository.findById(decoded.Id);
+    if (!user) {
+      throw new ApiError(404, "User not found");
     }
-    const tokenPayload = {
-      Id: data.id,
-      email: data.email,
-      role: data.role,
-      status: data.status,
-    };
 
-    const jwtToken = signToken(tokenPayload);
+    return buildAuthResponse(user);
+  },
 
-    return { tokenPayload, jwtToken };
+  async verifyMaile(
+    otp: string,
+    token: string,
+  ): Promise<{ tokenPayload: AuthUserResponse; jwtToken: string }> {
+    let decoded: AuthUserResponse;
+    try {
+      decoded = verifyToken(token);
+    } catch {
+      throw new ApiError(401, "Invalid or expired token");
+    }
 
-  }
+    const verifyOtp = await otpStore.verify(decoded.email, otp);
+
+    if (!verifyOtp) {
+      throw new ApiError(400, "Unable to verify email");
+    }
+    const user = await userRepository.markEmailVerified(decoded.Id);
+    if (!user) {
+      throw new ApiError(400, "Unable to verify email");
+    }
+
+    return buildAuthResponse(user);
+  },
+
+  async sendMail(token: string) {
+    let decoded: AuthUserResponse;
+    try {
+      decoded = verifyToken(token);
+    } catch {
+      throw new ApiError(401, "Invalid or expired token");
+    }
+
+    const otp = await otpStore.generateAndSendOtp(decoded.email);
+    if (!otp) {
+      throw new ApiError(400, "Unable to send Email");
+    }
+
+    const user = await userRepository.findById(decoded.Id);
+    if (!user) {
+      throw new ApiError(404, "User not found");
+    }
+
+    return buildAuthResponse(user);
+  },
 };

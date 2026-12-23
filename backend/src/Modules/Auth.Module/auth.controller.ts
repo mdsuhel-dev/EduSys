@@ -3,32 +3,38 @@ import { ApiError } from "../../api/handler.js";
 import { authServices } from "./auth.service.js";
 
 export const authController = {
-  async login(
-    payload: loginDTO,
-  ): Promise<{ user: AuthUserResponse; token: string }> {
+  async login(payload: loginDTO): Promise<{ user: AuthUserResponse; token: string }> {
     const { tokenPayload, jwtToken } = await authServices.login(payload);
-    const user = tokenPayload;
-    console.log(user);
-    return { user, token: jwtToken };
+    return { user: tokenPayload, token: jwtToken };
   },
 
-
-  async signup(
-    payload: loginDTO,
-  ): Promise<{ user: AuthUserResponse; token: string }> {
+  async signup(payload: loginDTO): Promise<{ user: AuthUserResponse; token: string }> {
     const { tokenPayload, jwtToken } = await authServices.signup(payload);
-    const user = tokenPayload;
-    console.log(user);
-    return { user, token: jwtToken };
+    return { user: tokenPayload, token: jwtToken };
   },
 
-
-  async getMe(token: string): Promise<{ user: AuthUserResponse; token: string }> {
-    // Verify JWT & fetch user...
-    if (!token) throw new ApiError(401, "Invalid session");
+  async getMe(token?: string): Promise<{ user: AuthUserResponse; token: string }> {
+    if (!token) {
+      throw new ApiError(401, "Authentication token missing");
+    }
     const { tokenPayload, jwtToken } = await authServices.getMe(token);
-    const user = tokenPayload;
-    console.log(user);
-    return { user, token: jwtToken };
+    return { user: tokenPayload, token: jwtToken };
+  },
+
+  async verifyMaile(otp:string,token?: string): Promise<{ user: AuthUserResponse; token: string }> {
+    if (!token) {
+      throw new ApiError(401, "Authentication token missing");
+    }
+    const { tokenPayload, jwtToken } = await authServices.verifyMaile(otp,token);
+
+    return { user: tokenPayload, token: jwtToken };
+  },
+  async sendMail(token?: string): Promise<{ user: AuthUserResponse; token: string }> {
+    if (!token) {
+      throw new ApiError(401, "Authentication token missing");
+    }
+    const { tokenPayload, jwtToken } = await authServices.sendMail(token);
+
+    return { user: tokenPayload, token: jwtToken };
   },
 };

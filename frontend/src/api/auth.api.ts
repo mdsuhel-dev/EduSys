@@ -35,6 +35,15 @@ export const authApi = {
       },
       { silent: true }
     ),
+    verifyEmail: () =>
+    request<AuthUserResponse>(
+      {
+        method: 'GET',
+        url: API_ROUTES.AUTH.SENDMAIL,
+      },
+      { silent: true }
+    ),
+
 };
 
 /* ============================================================================

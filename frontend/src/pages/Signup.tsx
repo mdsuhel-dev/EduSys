@@ -1,16 +1,21 @@
-import { useState, useEffect, useActionState } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Input } from "../components/Input";
 import { Mail, Lock } from "lucide-react";
+import { Link, useNavigate } from "react-router";
 import { authSchema, signupSchema, type loginDTO } from "@saas/shared";
 import { authApi } from "../api/auth.api";
+import { useAuth } from "../context/AuthContext";
 
 type FieldName = "email" | "password" | "confirmPassword";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 const Signup = () => {
+  const navigate = useNavigate();
+  const { setUser } = useAuth();
+
   const [values, setValues] = useState({
     email: "",
     password: "",
@@ -74,7 +79,10 @@ const Signup = () => {
     setTouched((prev) => ({ ...prev, [field]: true }));
   };
 
-  const signupAction = async (_prevState: unknown, _formData: FormData) => {
+  const [isPending, setIsPending] = useState(false);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setTouched({ email: true, password: true, confirmPassword: true });
 
     const result = signupSchema.safeParse(values);
@@ -86,7 +94,7 @@ const Signup = () => {
         password: fieldErrors.password?.[0],
         confirmPassword: fieldErrors.confirmPassword?.[0],
       });
-      return null;
+      return;
     }
 
     // Strip confirmPassword so payload matches loginDTO { email, password }
@@ -95,23 +103,23 @@ const Signup = () => {
       ...payload
     }: { confirmPassword: string } & loginDTO = result.data;
 
-    // Centralized axios automatically shows toast.error if this fails
-    const response = await authApi.signup(payload);
+    setIsPending(true);
+    try {
+      const response = await authApi.signup(payload);
 
-    if (response.success) {
-      toast.success(response.message || "Account created successfully!");
-      console.log("Created user:", response.data);
-      // TODO: Navigate to dashboard or login
+      if (response.success && response.data) {
+        setUser(response.data);
+        toast.success(response.message || "Account created successfully!");
+        navigate("/", { replace: true });
+      }
+    } finally {
+      setIsPending(false);
     }
-
-    return null;
   };
-
-  const [, formAction, isPending] = useActionState(signupAction, null);
 
   return (
     <div style={{ width: "100%", maxWidth: "400px", margin: "0 auto" }}>
-      <form action={formAction}>
+      <form onSubmit={handleSubmit}>
         <Card
           color="white"
           padding="lg"
@@ -119,7 +127,7 @@ const Signup = () => {
           header={<span>Create an EduSys Account</span>}
           footer={
             <span style={{ fontSize: "0.85rem" }}>
-              Already have an account? Sign in
+              Already have an account? <Link to="/login">Log In</Link>
             </span>
           }
         >
@@ -180,4 +188,3 @@ const Signup = () => {
 };
 
 export default Signup;
-

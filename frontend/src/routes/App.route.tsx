@@ -1,0 +1,29 @@
+import { Routes, Route, Navigate } from "react-router";
+import { AuthProvider } from "../context/AuthContext";
+import { ProtectedRoute } from "./Protected.Route";
+import { GuestRoute } from "./Guest.route";
+import Login from "../pages/Login";
+import Signup from "../pages/Signup";
+import Dashboard from "../pages/Dashboard";
+
+export const AppRoutes = () => {
+  return (
+    <AuthProvider>
+      <Routes>
+        {/* Guest-only routes (redirects to "/dashboard" if logged in) */}
+        <Route element={<GuestRoute />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+        </Route>
+
+        {/* Protected routes (redirects to "/login" if not logged in) */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+        </Route>
+
+        {/* Fallback for unknown URLs (including "/") */}
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Routes>
+    </AuthProvider>
+  );
+};
