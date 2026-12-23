@@ -1,73 +1,118 @@
 import { Router } from 'express';
 import {
   API_ROUTES,
-  type loginDTO,
-  type AuthUserResponse,
+  authCredentialsSchema,
+  verifyEmailSchema,
+  type AuthUser,
+  type LoginDTO,
+  type SignupDTO,
+  type VerifyEmailDTO,
 } from '@saas/shared';
 import { defineEndpoint, ApiError } from './handler.js';
-import { authController } from '../Modules/Auth.Module/auth.controller.js';
+import { authController } from '../Modules/auth/auth.controller.js';
+import { authenticate } from '../middleware/authenticate.js';
+import config from '../config/config.js';
 
 export const authApiRouter = Router();
 
 // POST /auth/login
 authApiRouter.post(
   API_ROUTES.AUTH.LOGIN,
-  defineEndpoint<AuthUserResponse, loginDTO>(async ({ body, setCookie }) => {
-    const { user, token } = await authController.login(body);
-    setCookie('token', token);
+  defineEndpoint<AuthUser, LoginDTO>(
+    async ({ body, setCookie }) => {
+      const validated = authCredentialsSchema.parse(body);
+      const { user, token } = await authController.login(validated);
+      setCookie(config.COOKIE_NAME, token);
 
-    return {
-      success: true,
-      message: 'Login successful',
-      data: user,
-    };
-  })
+      return {
+        success: true,
+        message: 'Login successful',
+        data: user,
+      };
+    },
+  ),
 );
 
-// POST /auth/signup
 authApiRouter.post(
   API_ROUTES.AUTH.SIGNUP,
-  defineEndpoint<AuthUserResponse, loginDTO>(async ({ body, setCookie }) => {
-    const { user, token } = await authController.signup(body);
-    setCookie('token', token);
+  defineEndpoint<AuthUser, SignupDTO>(async ({ body, setCookie }) => {
+    const validated = authCredentialsSchema.parse(body);
+    const { user, token } = await authController.signup(validated);
+    setCookie(config.COOKIE_NAME, token);
 
     return {
       success: true,
       message: 'Account created',
       data: user,
+      statusCode: 201,
     };
-  })
+  }),
 );
 
-// POST /auth/logout
 authApiRouter.post(
   API_ROUTES.AUTH.LOGOUT,
   defineEndpoint<null>(async ({ clearCookie }) => {
-    clearCookie('token');
+    clearCookie(config.COOKIE_NAME);
 
     return {
       success: true,
       message: 'Logged out',
       data: null,
     };
-  })
+  }),
 );
 
-// GET /auth/me
 authApiRouter.get(
   API_ROUTES.AUTH.ME,
-  defineEndpoint<AuthUserResponse>(async ({ cookies, setCookie }) => {
-    if (!cookies.token) {
+  authenticate,
+  defineEndpoint<AuthUser>(async ({ authUser }) => {
+    if (!authUser) {
       throw new ApiError(401, 'Not authenticated');
     }
 
-    const { user, token } = await authController.getMe(cookies.token);
-    setCookie('token', token);
+    const { user } = await authController.getMe(authUser.id);
 
     return {
       success: true,
       message: 'Authenticated',
       data: user,
     };
-  })
+  }),
+);
+
+authApiRouter.post(
+  API_ROUTES.AUTH.SEND_VERIFICATION_EMAIL,
+  authenticate,
+  defineEndpoint<AuthUser>(async ({ authUser }) => {
+    if (!authUser) {
+      throw new ApiError(401, 'Not authenticated');
+    }
+
+    const { user } = await authController.sendVerificationEmail(authUser.id);
+
+    return {
+      success: true,
+      message: 'Verification email sent',
+      data: user,
+    };
+  }),
+);
+
+authApiRouter.post(
+  API_ROUTES.AUTH.VERIFY_EMAIL,
+  authenticate,
+  defineEndpoint<AuthUser, VerifyEmailDTO>(async ({ authUser, body }) => {
+    if (!authUser) {
+      throw new ApiError(401, 'Not authenticated');
+    }
+
+    const validated = verifyEmailSchema.parse(body);
+    const { user } = await authController.verifyEmail(authUser.id, validated.otp);
+
+    return {
+      success: true,
+      message: 'Email verified',
+      data: user,
+    };
+  }),
 );

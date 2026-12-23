@@ -5,7 +5,7 @@ import { Card } from "../components/Card";
 import { Input } from "../components/Input";
 import { Mail, Lock } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router";
-import { authSchema, type loginDTO } from "@saas/shared";
+import { authCredentialsSchema, type LoginDTO } from "@saas/shared";
 import { authApi } from "../api/auth.api";
 import { useAuth } from "../context/AuthContext";
 
@@ -25,7 +25,7 @@ const Login = () => {
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || "/dashboard";
 
   const validateField = (field: FieldName, value: string) => {
-    const fieldSchema = authSchema.shape[field];
+    const fieldSchema = authCredentialsSchema.shape[field];
     const result = fieldSchema.safeParse(value);
 
     setErrors((prev) => ({
@@ -57,7 +57,7 @@ const Login = () => {
     event.preventDefault();
     setTouched({ email: true, password: true });
 
-    const result = authSchema.safeParse(values);
+    const result = authCredentialsSchema.safeParse(values);
 
     if (!result.success) {
       const fieldErrors = result.error.flatten().fieldErrors;
@@ -68,7 +68,7 @@ const Login = () => {
       return;
     }
 
-    const payload: loginDTO = result.data;
+    const payload: LoginDTO = result.data;
     setIsPending(true);
     try {
       const response = await authApi.login(payload);

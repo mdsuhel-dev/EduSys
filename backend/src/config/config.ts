@@ -18,6 +18,21 @@ const getNumberEnv = (key: string): number => {
   return value;
 };
 
+const getOptionalNumberEnv = (
+  key: string,
+  legacyKey: string,
+  fallback: number,
+): number => {
+  const value = process.env[key] ?? process.env[legacyKey];
+  if (value === undefined) return fallback;
+
+  const numberValue = Number(value);
+  if (Number.isNaN(numberValue)) {
+    throw new Error(`${key} must be a valid number`);
+  }
+  return numberValue;
+};
+
 const config = {
   // Server & CORS
   NODE_ENV: getEnv("NODE_ENV"),
@@ -41,20 +56,16 @@ const config = {
   COOKIE_NAME: getEnv("COOKIE_NAME"),
 
   // OTP variables
-  TTL_MS: getEnv("TTL_MS"),
-  MAX_ENTRIES: getEnv("MAX_ATTEMPTS"),
-  MAX_ATTEMPTS: getEnv("MAX_ATTEMPTS"),
-  HASH_ALGORITHM: getEnv("HASH_ALGORITHM"),
-  LENGTH: 6,
-  CACHE_MAX: 10000,
-  MIN_VALUE: 100000,
-  MAX_VALUE: 999999,
 
 
   // Email SMTP
   GMAIL_USER:getEnv('GMAIL_USER'),
   GMAIL_FROM:getEnv('GMAIL_FROM'),
   GMAIL_APP_PASSWORD:getEnv('GMAIL_APP_PASSWORD'),
+
+  TTL_MS: getOptionalNumberEnv("OTP_TTL_MS", "TTL_MS", 180000),
+  OTP_MAX_ENTRIES: getOptionalNumberEnv("OTP_MAX_ENTRIES", "MAX_ENTRIES", 10000),
+  OTP_MAX_ATTEMPTS: getOptionalNumberEnv("OTP_MAX_ATTEMPTS", "MAX_ATTEMPTS", 5),
 
   // Optional / Future Features
   // REGISTER: getEnv('REGISTER'),

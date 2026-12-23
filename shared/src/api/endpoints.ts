@@ -5,8 +5,8 @@ export const API_ENDPOINTS = {
     SIGNUP: '/signup',
     LOGOUT: '/logout',
     ME: '/me',
-    VERIFYMAIL:'/verifymail',
-    SENDMAIL:'/sendmail',
+    SEND_VERIFICATION_EMAIL: '/email/send-verification',
+    VERIFY_EMAIL: '/email/verify',
   },
 
   /* ==========================================================================
@@ -23,12 +23,14 @@ export const API_ENDPOINTS = {
 // Full URLs ready for frontend Axios calls
 export const API_ROUTES = {
   AUTH: {
-    LOGIN: `${API_ENDPOINTS.AUTH.BASE}${API_ENDPOINTS.AUTH.LOGIN}`,     // '/api/auth/login'
-    SIGNUP: `${API_ENDPOINTS.AUTH.BASE}${API_ENDPOINTS.AUTH.SIGNUP}`,   // '/api/auth/signup'
-    LOGOUT: `${API_ENDPOINTS.AUTH.BASE}${API_ENDPOINTS.AUTH.LOGOUT}`,   // '/api/auth/logout'
-    ME: `${API_ENDPOINTS.AUTH.BASE}${API_ENDPOINTS.AUTH.ME}`,           // '/api/auth/me'
-    VERIFYMail:`${API_ENDPOINTS.AUTH.BASE}${API_ENDPOINTS.AUTH.VERIFYMAIL}`,    // '/api/auth/verify'
-    SENDMAIL:`${API_ENDPOINTS.AUTH.BASE}${API_ENDPOINTS.AUTH.SENDMAIL}`,
+    LOGIN: `${API_ENDPOINTS.AUTH.BASE}${API_ENDPOINTS.AUTH.LOGIN}`,
+    SIGNUP: `${API_ENDPOINTS.AUTH.BASE}${API_ENDPOINTS.AUTH.SIGNUP}`,
+    LOGOUT: `${API_ENDPOINTS.AUTH.BASE}${API_ENDPOINTS.AUTH.LOGOUT}`,
+    ME: `${API_ENDPOINTS.AUTH.BASE}${API_ENDPOINTS.AUTH.ME}`,
+    SEND_VERIFICATION_EMAIL:
+      `${API_ENDPOINTS.AUTH.BASE}${API_ENDPOINTS.AUTH.SEND_VERIFICATION_EMAIL}`,
+    VERIFY_EMAIL:
+      `${API_ENDPOINTS.AUTH.BASE}${API_ENDPOINTS.AUTH.VERIFY_EMAIL}`,
   },
 
   /* ==========================================================================

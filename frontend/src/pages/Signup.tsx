@@ -5,7 +5,7 @@ import { Card } from "../components/Card";
 import { Input } from "../components/Input";
 import { Mail, Lock } from "lucide-react";
 import { Link, useNavigate } from "react-router";
-import { authSchema, signupSchema, type loginDTO } from "@saas/shared";
+import { authCredentialsSchema, signupSchema, type LoginDTO } from "@saas/shared";
 import { authApi } from "../api/auth.api";
 import { useAuth } from "../context/AuthContext";
 
@@ -42,7 +42,7 @@ const Signup = () => {
       return;
     }
 
-    const fieldSchema = authSchema.shape[field];
+    const fieldSchema = authCredentialsSchema.shape[field];
     const result = fieldSchema.safeParse(currentValues[field]);
 
     setErrors((prev) => ({
@@ -97,11 +97,11 @@ const Signup = () => {
       return;
     }
 
-    // Strip confirmPassword so payload matches loginDTO { email, password }
+    // Remove confirmation-only field before sending the login credentials.
     const {
       confirmPassword: _ignored,
       ...payload
-    }: { confirmPassword: string } & loginDTO = result.data;
+    }: { confirmPassword: string } & LoginDTO = result.data;
 
     setIsPending(true);
     try {
@@ -110,7 +110,12 @@ const Signup = () => {
       if (response.success && response.data) {
         setUser(response.data);
         toast.success(response.message || "Account created successfully!");
-        navigate("/", { replace: true });
+        if (response.data.status === 'pending_verification') {
+          await authApi.sendVerificationEmail();
+        }
+        navigate(response.data.status === 'pending_verification'
+          ? '/verify-email'
+          : '/dashboard', { replace: true });
       }
     } finally {
       setIsPending(false);

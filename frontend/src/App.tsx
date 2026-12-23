@@ -1,5 +1,5 @@
 import { Toaster } from "sonner";
-import {AppRoutes} from "./routes/App.route"
+import { AppRoutes } from "./routes/AppRoutes";
 
 
 export default function App() {

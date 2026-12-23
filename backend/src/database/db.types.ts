@@ -5,10 +5,10 @@ import {
   Selectable,
   Updateable,
 } from 'kysely';
+import type { UserRole, UserStatus } from '@saas/shared';
 
 // 1. Strict unions matching your PostgreSQL CHECK constraints
-export type UserRole = 'user' | 'superadmin';
-export type UserStatus = 'active' | 'suspended' | 'pending_verification' | 'deleted';
+export type { UserRole, UserStatus } from '@saas/shared';
 
 // 2. Shape of your JSONB metadata column
 export type UserMetadata = Record<string, unknown>;

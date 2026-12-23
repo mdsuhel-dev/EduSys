@@ -5,30 +5,24 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { AuthUserResponse } from "@saas/shared";
+import type { AuthUser } from "@saas/shared";
 import { authApi } from "../api/auth.api";
 
 interface AuthContextValue {
-  user: AuthUserResponse | null;
+  user: AuthUser | null;
   isLoading: boolean;
-  setUser: (user: AuthUserResponse | null) => void;
+  setUser: (user: AuthUser | null) => void;
   logout: () => Promise<void>;
 }
 
-const STORAGE_KEY = "edusys_user";
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUserState] = useState<AuthUserResponse | null>(null);
+  const [user, setUserState] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const setUser = (newUser: AuthUserResponse | null) => {
+  const setUser = (newUser: AuthUser | null) => {
     setUserState(newUser);
-    if (newUser) {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
-    } else {
-      sessionStorage.removeItem(STORAGE_KEY);
-    }
   };
 
   useEffect(() => {

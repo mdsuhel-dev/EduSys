@@ -15,6 +15,14 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(apiRouter);
 
+app.use((_req: Request, res: Response<ApiResponse<null>>) => {
+  res.status(404).json({
+    success: false,
+    message: 'Route not found',
+    data: null,
+  });
+});
+
 // Global error boundary matching frontend `ApiResponse`
 app.use((err: Error | ApiError, _req: Request, res: Response<ApiResponse<null>>, _next: NextFunction) => {
   const status = err instanceof ApiError ? err.statusCode : 500;

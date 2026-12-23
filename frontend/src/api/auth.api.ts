@@ -1,20 +1,21 @@
 import {
   API_ROUTES,
-  type loginDTO,
-  type AuthUserResponse,
+  type LoginDTO,
+  type AuthUser,
+  type VerifyEmailDTO,
 } from '@saas/shared';
 import { request } from './axios';
 
 export const authApi = {
-  login: (payload: loginDTO) =>
-    request<AuthUserResponse, loginDTO>({
+  login: (payload: LoginDTO) =>
+    request<AuthUser, LoginDTO>({
       method: 'POST',
       url: API_ROUTES.AUTH.LOGIN,
       data: payload,
     }),
 
-  signup: (payload: loginDTO) =>
-    request<AuthUserResponse, loginDTO>({
+  signup: (payload: LoginDTO) =>
+    request<AuthUser, LoginDTO>({
       method: 'POST',
       url: API_ROUTES.AUTH.SIGNUP,
       data: payload,
@@ -28,21 +29,29 @@ export const authApi = {
 
   // Uses { silent: true } so an unauthenticated 401 on page load won't trigger a toast
   getMe: () =>
-    request<AuthUserResponse>(
+    request<AuthUser>(
       {
         method: 'GET',
         url: API_ROUTES.AUTH.ME,
       },
       { silent: true }
     ),
-    verifyEmail: () =>
-    request<AuthUserResponse>(
+
+  sendVerificationEmail: () =>
+    request<AuthUser>(
       {
-        method: 'GET',
-        url: API_ROUTES.AUTH.SENDMAIL,
+        method: 'POST',
+        url: API_ROUTES.AUTH.SEND_VERIFICATION_EMAIL,
       },
-      { silent: true }
+      { silent: false }
     ),
+
+  verifyEmail: (payload: VerifyEmailDTO) =>
+    request<AuthUser, VerifyEmailDTO>({
+      method: 'POST',
+      url: API_ROUTES.AUTH.VERIFY_EMAIL,
+      data: payload,
+    }),
 
 };
 
